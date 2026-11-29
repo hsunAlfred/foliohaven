@@ -201,6 +201,17 @@ jobs:
           path: ${{ runner.temp }}/docker.json
           if-no-files-found: error
           retention-days: 7
+      - name: Preserve actual Docker package evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-os-packages-${{ github.run_attempt }}
+          path: |
+            ${{ steps.tools.outputs.source }}/.foliohaven/reports/release-docker-host/*/release-docker-check/prepare.json
+            ${{ steps.tools.outputs.source }}/.foliohaven/reports/release-docker-host/*/release-docker-check/verify.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Preserve Docker failure diagnostics
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -292,7 +303,7 @@ jobs:
           node-version-file: .node-version
       - name: Install native tools
         run: |
-          npm install --global --no-audit --no-fund pnpm@12.23.0
+          npm install --global --no-audit --no-fund pnpm@12.24.0
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg build-essential python3 util-linux
       - name: Reuse native downloads

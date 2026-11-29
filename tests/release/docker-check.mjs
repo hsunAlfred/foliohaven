@@ -54,6 +54,51 @@ const marker = JSON.parse(
 );
 assert.deepEqual(marker, { schemaVersion: 1, purpose: 'release-validation' });
 await assert.rejects(access(resolve(root, '.git')), { code: 'ENOENT' });
+const osPackages = {};
+if (acceptancePlatform === 'docker') {
+  progress('檢查容器內 Debian 安全修補版本');
+  const minimumVersions = {
+    libc6: '2.41-12+deb13u5',
+    'libc-bin': '2.41-12+deb13u5',
+    'libc6-dev': '2.41-12+deb13u5',
+    zlib1g: '1:1.3.dfsg+really1.3.1-1+deb13u1',
+    'zlib1g-dev': '1:1.3.dfsg+really1.3.1-1+deb13u1',
+  };
+  const commandOptions = {
+    encoding: 'utf8',
+    timeout: 15_000,
+    killSignal: 'SIGKILL',
+  };
+  for (const [name, minimumVersion] of Object.entries(minimumVersions)) {
+    const [status, version] = execFileSync(
+      'dpkg-query',
+      ['--show', '--showformat=${db:Status-Status}\t${Version}\n', name],
+      commandOptions,
+    )
+      .trim()
+      .split('\t');
+    assert.equal(
+      status,
+      'installed',
+      `DOCKER_OS_PACKAGE_NOT_INSTALLED: ${name}`,
+    );
+    assert.match(version ?? '', /^[0-9][A-Za-z0-9.+:~-]*$/u);
+    console.log(
+      JSON.stringify({
+        event: 'docker-os-package',
+        name,
+        version,
+        minimumVersion,
+      }),
+    );
+    execFileSync(
+      'dpkg',
+      ['--compare-versions', version, 'ge', minimumVersion],
+      commandOptions,
+    );
+    osPackages[name] = { version, minimumVersion, meetsMinimum: true };
+  }
+}
 const origin = 'http://127.0.0.1:5173';
 const report = resolve(
   root,
@@ -204,6 +249,7 @@ async function verify(state) {
       arch: process.arch,
       uid: process.getuid?.(),
       gid: process.getgid?.(),
+      ...(acceptancePlatform === 'docker' ? { osPackages } : {}),
     },
   };
 }
