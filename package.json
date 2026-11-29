@@ -1,13 +1,13 @@
 {
   "name": "foliohaven",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.24.0",
   "engines": {
     "node": "26.13.1",
-    "pnpm": "12.23.0"
+    "pnpm": "12.24.0"
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",

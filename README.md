@@ -91,7 +91,7 @@ docker compose down
 
 | 工具                | 要求與用途                                                |
 | ------------------- | --------------------------------------------------------- |
-| Node.js／pnpm       | `26.13.1`／`12.23.0`；見 `.node-version`、`package.json`  |
+| Node.js／pnpm       | `26.13.1`／`12.24.0`；見 `.node-version`、`package.json`  |
 | FFmpeg／ffprobe     | 圖片以外的媒體處理與檢查；Debian 的 `ffmpeg` 套件包含兩者 |
 | Bash、flock         | 啟動腳本與程序鎖；Debian 的 `util-linux` 提供 flock       |
 | Python 3、make、g++ | 原生相依套件需要的編譯工具                                |

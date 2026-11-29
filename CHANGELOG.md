@@ -6,6 +6,32 @@
 
 ## Unreleased
 
+## 1.1.2
+
+Foliohaven 1.1.2 更新 Docker 作業系統底圖與 pnpm 安裝工具，保留 Node.js **26.13.1**、既有網站功能及文章、設定與媒體資料格式。
+
+### 安全與穩定性
+
+- 固定新版 `node:26.13.1-trixie` 映像 digest，納入 Debian 13.8 的 glibc 與 zlib 修補；Node.js 版本不變。
+- pnpm 更新為 **12.24.0**，修補套件壓縮檔解析與 npm 不一致的情況，並收緊沒有待核准請求時的權限授予行為。
+- 納入 pnpm 共享快取並行安裝及離線 frozen 安裝的修正；原生、Docker 與 CI 使用相同精確版本，保留套件發布滿 24 小時及嚴格權限檢查。
+
+這些更新涉及本機編輯、依賴安裝、建置及 CI 環境。公開網站仍只交付完整 `dist/`，不執行 Studio、管理 API 或 Node.js 服務。修補依據見 [Debian 13.8 公告](https://www.debian.org/News/2026/20261121.en.html)與 [pnpm 12.24.0 更新說明](https://pnpm.io/blog/releases/12.24.0)。
+
+### 由 1.1.1 升級
+
+本版沒有資料轉換。先依[版本更新與備份](docs/blog/版本更新與備份.md)保存完整專案，在副本整合新版程式及自己的內容；不要用範例覆蓋文章、媒體、自訂版型或私有設定。
+
+原生環境保留 Node.js **26.13.1**，將 pnpm 更新為 **12.24.0**，依新版 lockfile 完成 frozen 安裝。Docker 使用者須以新版 Dockerfile 重新建置 image；若 `.env` 設有 `RELEASE_VERSION`，改為 `1.1.2`，保留自己的 UID／GID、連接埠及其他設定。只重新啟動舊 image 不會取得新的底圖或 pnpm。
+
+升級後檢查 Studio 保存與重新讀取、兩種預覽、圖片／影片及完整 Build；Cloudflare 可先做本機 dry-run，不需要因這次維護重新建立雲端資源或網域規則。
+
+### 下載與使用入口
+
+- [foliohaven-1.1.2-source.tar.gz](https://github.com/hsunAlfred/foliohaven/releases/download/v1.1.2/foliohaven-1.1.2-source.tar.gz)
+- [SHA256SUMS](https://github.com/hsunAlfred/foliohaven/releases/download/v1.1.2/SHA256SUMS)
+- [README：安裝、啟動與操作](https://github.com/hsunAlfred/foliohaven/blob/v1.1.2/README.md)
+
 ## 1.1.1
 
 Foliohaven 1.1.1 更新本機工具鏈與網站建置依賴的安全修補，保留既有文章、網站設定、媒體格式及日常操作方式。公開網站仍只交付完整 `dist/`。
