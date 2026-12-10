@@ -32,6 +32,7 @@
     "docs/blog/一般獨立頁面建立流程.md",
     "docs/blog/全靜態部落格系統 — 需求與技術架構規格 v1.0.md",
     "docs/blog/新增文章流程.md",
+    "docs/blog/文字風格與改稿.md",
     "docs/blog/版型與樣式調整.md",
     "docs/blog/版本更新與備份.md",
     "docs/blog/跨平台閱讀與版型整合Memo.md",
@@ -108,6 +109,7 @@
     "docs/blog/一般獨立頁面建立流程.md",
     "docs/blog/全靜態部落格系統 — 需求與技術架構規格 v1.0.md",
     "docs/blog/新增文章流程.md",
+    "docs/blog/文字風格與改稿.md",
     "docs/blog/版型與樣式調整.md",
     "docs/blog/版本更新與備份.md",
     "docs/blog/跨平台閱讀與版型整合Memo.md",
@@ -131,7 +133,9 @@
     "scripts/verification-contract.d.mts",
     "scripts/collect-verification.mjs",
     "scripts/check-release-uids.sh",
-    "tests/release/uid-check.mjs"
+    "tests/release/uid-check.mjs",
+    "scripts/prepare-ci-disk.sh",
+    "tests/unit/ci-disk.test.ts"
   ],
   "devcontainerTemplate": "release/templates/devcontainer",
   "githubTemplate": "release/templates/github"
