@@ -36,6 +36,9 @@ runs:
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: .node-version
+    - name: Prepare disk space for Docker verification
+      shell: bash
+      run: bash scripts/prepare-ci-disk.sh
     - name: Validate image parameters and export source
       id: prepare
       shell: bash

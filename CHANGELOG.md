@@ -6,6 +6,37 @@
 
 ## Unreleased
 
+## 1.1.3
+
+Foliohaven 1.1.3 更新 Node.js、pnpm 與 Docker 工具鏈，並提供作者與 AI Agent 共用的文字編輯指南。文章、設定及媒體資料格式維持相容。
+
+### 安全與工具鏈
+
+- Node.js 更新為 **26.15.0**，納入 HTTP/2、TLS 等上游安全修補。
+- pnpm 更新為 **12.28.0**，納入安裝與壓縮檔處理修正，並修補惡意 JSON 解析及安裝時的權限競態問題。
+- Docker 固定對應的官方 trixie 映像 digest；原生、Docker 與 CI 使用相同精確工具版本，保留套件發布滿 24 小時與嚴格權限檢查。
+- GitHub 驗證與發布會先清理託管 Linux runner 用不到的預裝 SDK，檢查 Docker 所需空間，避免三瀏覽器工具鏈映像因磁碟不足而失敗。
+
+這些更新影響本機編輯、依賴安裝、建置及 CI。公開網站仍只交付完整 `dist/`，不執行 Studio、管理 API 或 Node.js 服務。上游說明見 [Node.js 26.15.0](https://nodejs.org/en/blog/release/v26.15.0)、[Node.js 12 月安全公告](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)及 [pnpm 12.28.0](https://pnpm.io/blog/releases/12.28.0)。
+
+### 文字編輯指南
+
+- 新增[文字風格與改稿](docs/blog/文字風格與改稿.md)，提供作者與 AI Agent 共用的編輯授權、來源資料保護、閱讀核對與修改驗收方式，涵蓋文章、Metadata、文件及介面文字。
+
+### 由 1.1.2 升級
+
+本版沒有資料轉換。先依[版本更新與備份](docs/blog/版本更新與備份.md)保存完整專案，在副本整合新版程式及自己的內容；保留文章、媒體、自訂版型、私有根與部署設定。
+
+原生環境改用 Node.js **26.15.0**、pnpm **12.28.0**，依新版 lockfile 完成 frozen 安裝。Docker 使用者須以新版 Dockerfile 重新建置 image；若 `.env` 設有 `RELEASE_VERSION`，改為 `1.1.3`，保留自己的 UID／GID、連接埠及其他設定。只重新啟動舊 image 不會更新工具鏈。
+
+升級後檢查 Studio 保存與重新讀取、來源／成功網站預覽、圖片／影片及完整 Build；Cloudflare 可先做本機 dry-run，不需要因本次維護重建遠端資源或網域規則。
+
+### 下載與使用入口
+
+- [foliohaven-1.1.3-source.tar.gz](https://github.com/hsunAlfred/foliohaven/releases/download/v1.1.3/foliohaven-1.1.3-source.tar.gz)
+- [SHA256SUMS](https://github.com/hsunAlfred/foliohaven/releases/download/v1.1.3/SHA256SUMS)
+- [README：安裝、啟動與操作](https://github.com/hsunAlfred/foliohaven/blob/v1.1.3/README.md)
+
 ## 1.1.2
 
 Foliohaven 1.1.2 更新 Docker 作業系統底圖與 pnpm 安裝工具，保留 Node.js **26.13.1**、既有網站功能及文章、設定與媒體資料格式。

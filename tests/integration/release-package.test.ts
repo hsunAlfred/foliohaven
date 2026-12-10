@@ -68,6 +68,7 @@ async function fixture() {
     'scripts/release-source.mjs',
     'scripts/workspace-paths.mjs',
     'scripts/package-release.mjs',
+    'docs/blog/文字風格與改稿.md',
     'release/manifest.json',
   ])
     await copyFile(join(repository, path), join(source, path));
@@ -372,6 +373,40 @@ describe('public release packaging', () => {
     expect(JSON.stringify(info)).not.toMatch(
       /branch|commit|producer|conversation|PRIVATE_VALUE/u,
     );
+  });
+
+  it('packages the writing guide without private handoff material', async () => {
+    const { source, directory } = await fixture();
+    for (const path of [
+      'handoff.md',
+      'docs/blog/private-review.md',
+      'docs/development/private-review.md',
+    ])
+      await put(source, path, 'PRIVATE_HANDOFF_FIXTURE\n');
+    await put(
+      source,
+      '.alfred/private-review.txt',
+      'PRIVATE_HANDOFF_FIXTURE\n',
+    );
+    const destination = join(directory, 'writing-package');
+    await run(source, '--output', destination);
+    const exported = join(destination, 'source');
+    const files = await allFiles(exported);
+    const guidePath = 'docs/blog/文字風格與改稿.md';
+    expect(files).toContain(guidePath);
+    expect(await readFile(join(exported, guidePath))).toEqual(
+      await readFile(join(repository, guidePath)),
+    );
+    expect(files.join('\n')).not.toMatch(/handoff|private-review/u);
+    const info = JSON.parse(
+      await readFile(join(exported, 'release-info.json'), 'utf8'),
+    ) as ReleaseInfo;
+    expect(info.files.map((file) => file.path)).toContain(guidePath);
+    expect(JSON.stringify(info)).not.toMatch(/handoff|private-review/u);
+    const archive = join(destination, 'foliohaven-0.1.0-source.tar.gz');
+    const listing = await execute('tar', ['-tzf', archive]);
+    expect(listing.stdout).toContain(guidePath);
+    expect(listing.stdout).not.toMatch(/handoff|private-review/u);
   });
 
   it('includes only the root Cloudflare credential example and never exports active settings even when allowlisted', async () => {

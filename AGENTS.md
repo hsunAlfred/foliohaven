@@ -9,6 +9,7 @@
 | 首頁、FAQ、About 等固定頁                      | [一般獨立頁面建立流程](docs/blog/一般獨立頁面建立流程.md)；`packages/ui/src/pages/`、公開 export、`site/src/pages/`、`site/src/fixed-pages.ts` |
 | 共用文章版型、字型、排版、Header／Footer       | [版型與樣式調整](docs/blog/版型與樣式調整.md)；`packages/ui/src/article/`、`components/`、`styles/index.css`                    |
 | 新增或管理文章、SEO、媒體、分類、Tag、網站設定 | [新增文章流程](docs/blog/新增文章流程.md)、[SEO 設定與繼承](docs/blog/SEO設定與繼承.md)；`content/`、`media/source/`，遵守 Studio／IDE 模式                                                  |
+| 改寫或檢查文章、Metadata、文件與介面文字       | [文字風格與改稿](docs/blog/文字風格與改稿.md)；依共用指南核對編輯授權、原意、網站資料及閱讀順序                                                  |
 | 系統規則、資料模型、API、建置                  | [資料與技術架構規格](<docs/blog/全靜態部落格系統 — 需求與技術架構規格 v1.0.md>)及相關程式與測試                                                |
 | 更新系統版本、搬移或還原網站                   | [版本更新與備份](docs/blog/版本更新與備份.md)；先保留自訂程式與作者資料                                                                        |
 | 發布到 Cloudflare、驗證正式網址或還原發布      | [Cloudflare 部署](docs/deployment/Cloudflare部署.md)；根設定、`scripts/cloudflare/` 與 `cloudflare/`，依使用者授權操作外部服務                 |
@@ -52,6 +53,7 @@
 ## 修改後的檢查
 
 - 固定工具版本見根 `Dockerfile`、`.node-version`、`package.json` 與 lockfile。新增工具沿用既有容器流程，並提供相應原生環境要求。
+- 改寫文章、Metadata、文件或介面文字時，依[文字風格與改稿](docs/blog/文字風格與改稿.md)核對作者原意、網站資料與閱讀順序。會改變語氣、條件、因果、資訊量或操作方式的內容先提候選，作者確認後再寫入；只看或評估不構成改稿授權。
 - 文章／設定修改至少執行 `pnpm validate:content`，需要更新網站時執行 `pnpm build`；React／TypeScript 修改執行 `pnpm typecheck` 及相關測試，並檢視實際頁面。
 - 依範圍執行 format、lint、單元、整合及瀏覽器測試；完整門檻為 `pnpm verify`。保留測試與隔離 fixture，不刪除或放寬檢查以換取通過。
 - 頁面與版型交付依 [品質標準](docs/blog/網站開發與品質標準.md)檢查代表頁面、手機／桌機、鍵盤與閱讀互動，並按影響範圍量測 PageSpeed。回報受測版本、條件、結果與未驗項目；PageSpeed 是另行量測的品質目標，不是 `pnpm build`、quick、完整 verify 或發行 CI 的自動評分項目。純文件修訂檢查格式、連結與契約；變更公開收錄時另檢查實際匯出與來源包。

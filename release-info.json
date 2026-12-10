@@ -1,7 +1,7 @@
 {
   "format": 1,
   "product": "foliohaven",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "files": [
     {
       "path": ".devcontainer/check-environment.sh",
@@ -43,7 +43,7 @@
       "path": ".env.example",
       "bytes": 637,
       "mode": "664",
-      "sha256": "3b76f508005fc3e74337a7a73bf18c3bb3dd194b19f9c0172bd84407d0c2a215"
+      "sha256": "96e1f9299c6a1306fb252bb8a62884c55baa8006a7b2e7e89e666a675909a0e7"
     },
     {
       "path": ".gitattributes",
@@ -53,21 +53,21 @@
     },
     {
       "path": ".github/actions/prepare-verification/action.yml",
-      "bytes": 5226,
+      "bytes": 5342,
       "mode": "664",
-      "sha256": "0c3739580d6f3bbf9dfb1f0d8968066baea99cb7330ca989845e95f1938f333b"
+      "sha256": "61501f7502d5d14447564ba6cb8a04a12d210a5e978a55a5e87b20b7b3e09fe8"
     },
     {
       "path": ".github/workflows/check.yml",
       "bytes": 2931,
       "mode": "664",
-      "sha256": "029253bd98bd9552ede21ae2ccb00db8d6601f426b28747592af21e4f8a1b78a"
+      "sha256": "7a42a1775439912e6b174d4d5ec8615d0cae528bafe52669edb8740949d3fa56"
     },
     {
       "path": ".github/workflows/release-verify.yml",
       "bytes": 17976,
       "mode": "664",
-      "sha256": "c0c9fb3728e974f54721ef8c0d2db83359fc3ef7cb5b10cc5c23d25852ee1b95"
+      "sha256": "9bee758f4a0ca4edd7c25bd4b0c928184524408564f5937c42cebaffdb3aaafb"
     },
     {
       "path": ".gitignore",
@@ -79,7 +79,7 @@
       "path": ".node-version",
       "bytes": 8,
       "mode": "664",
-      "sha256": "5c293036fc0a61ad76e15d85f454c3c7cec157e181e035b69f95058a2c239144"
+      "sha256": "e52ed122af81aa0bbacf4d49e7df79e65ad51dccdc623dbab3ae7ff46b59464e"
     },
     {
       "path": ".prettierignore",
@@ -89,15 +89,15 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 11854,
+      "bytes": 12426,
       "mode": "664",
-      "sha256": "070df5877fd9d0e433926e63c442565a10a7c7d852a156a123ddae07c9858e6b"
+      "sha256": "6f86c46b69c187fa253e43eaa327d379abd02070eefec9ab828b2caa264adb2d"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 22749,
+      "bytes": 25299,
       "mode": "664",
-      "sha256": "2caf2f4c815a930c0289bf550dded1001fad944dd462b8b6554d8d687cf14568"
+      "sha256": "674498a8e5c15ebe896d2d9cbe6e11c9542fc5d3846237afdeab6b31eaa53412"
     },
     {
       "path": "cloudflare.config.example.json",
@@ -199,13 +199,13 @@
       "path": "docker-compose.yml",
       "bytes": 1780,
       "mode": "664",
-      "sha256": "4bbbddd18b436c8e6ff591cc03a38eaabfe87d1b1045f21e80a3c12680427af9"
+      "sha256": "76036c88eadce0393ca3f47b7e5e12257530b4f0038432aba91e227a57998b62"
     },
     {
       "path": "Dockerfile",
       "bytes": 4125,
       "mode": "664",
-      "sha256": "6f603ba987f72be057daa8a8d0a95ea15adf57a68a35d01ba7d2d1fa2ff1745e"
+      "sha256": "5228daf5c47d2c6faf7b278acff6c595e9454b165e8f23010196b02d09aca88e"
     },
     {
       "path": "docs/blog/SEO設定與繼承.md",
@@ -226,6 +226,12 @@
       "sha256": "a4996523f9a54ac8fb8c6b0fbf4f6888ff450b6fc3ae721b1096078544878791"
     },
     {
+      "path": "docs/blog/文字風格與改稿.md",
+      "bytes": 4808,
+      "mode": "664",
+      "sha256": "c273b647c20496b439a72be300aef41134d448c097f2fb22ad71744724a1809b"
+    },
+    {
       "path": "docs/blog/新增文章流程.md",
       "bytes": 32759,
       "mode": "664",
@@ -239,9 +245,9 @@
     },
     {
       "path": "docs/blog/版本更新與備份.md",
-      "bytes": 17686,
+      "bytes": 19545,
       "mode": "664",
-      "sha256": "d408ecf161a68bfb2319b5c212a575752540d752b24243734ca0884e7fe60759"
+      "sha256": "05e1860d278dea72727e5bf476686234fabfb0a9963ec7e17b4f5a9c00715096"
     },
     {
       "path": "docs/blog/網站開發與品質標準.md",
@@ -307,13 +313,13 @@
       "path": "package.json",
       "bytes": 3563,
       "mode": "664",
-      "sha256": "e1aa8b47bec9ceaacafd9cdf5bbb7eb7a5da4052d8f240a61897314f6e1b082b"
+      "sha256": "0670cc99049bf00d177772d41221f6ccf85b4d3fd8fe072599f78d6b0aecbe61"
     },
     {
       "path": "packages/core/package.json",
       "bytes": 604,
       "mode": "664",
-      "sha256": "6b16e825cf1d5f4ebf76a7333495d8c19ebaa5c1b8846697812eb7fa9e73809d"
+      "sha256": "690420e5765dd4f2f1166738edfca1c7f56970418d7ba1bb95d50c7b2a64d49e"
     },
     {
       "path": "packages/core/src/content/index.ts",
@@ -481,7 +487,7 @@
       "path": "packages/ui/package.json",
       "bytes": 576,
       "mode": "664",
-      "sha256": "a7fa7c154907550f534c5400e0f15213f2eb1c0b0bfd937f17691aa730a3e28f"
+      "sha256": "e8b36923df782221ad4c6f6209401f5198b7ddef76dbe5c0c5f45f7ac604a58a"
     },
     {
       "path": "packages/ui/src/article/ArticlePage.tsx",
@@ -619,7 +625,7 @@
       "path": "pnpm-lock.yaml",
       "bytes": 247189,
       "mode": "664",
-      "sha256": "ba40939b0b153380f898a22a902d07595039f4c3f24a4bb68c5276c6219aadc3"
+      "sha256": "4cee2b891f377ed06b8a36ff31c8c504465a25c3b8f306c789da24a67a1d742d"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -635,15 +641,15 @@
     },
     {
       "path": "README.md",
-      "bytes": 23445,
+      "bytes": 23887,
       "mode": "664",
-      "sha256": "916c58747e20607cfb000032e79e86ae537dce2b8129856fb7832b7a6b9cef43"
+      "sha256": "ef16e68d2f962299b114de5f06f1da86cfe67996dcf69f934e0ad8f35bc8c426"
     },
     {
       "path": "release/manifest.json",
-      "bytes": 4482,
+      "bytes": 4634,
       "mode": "664",
-      "sha256": "795817fe4a47e3e62cb7a5225e0ee9f97fdd6bcbe6409d8de12d0ea17f5ea178"
+      "sha256": "d1a2f52cd297bf552f9be48427774dd622f25d2d3a2f689b3b8b62e134d4ceb8"
     },
     {
       "path": "release/public-content.json",
@@ -671,21 +677,21 @@
     },
     {
       "path": "release/templates/github/actions/prepare-verification/action.yml",
-      "bytes": 5226,
+      "bytes": 5342,
       "mode": "664",
-      "sha256": "0c3739580d6f3bbf9dfb1f0d8968066baea99cb7330ca989845e95f1938f333b"
+      "sha256": "61501f7502d5d14447564ba6cb8a04a12d210a5e978a55a5e87b20b7b3e09fe8"
     },
     {
       "path": "release/templates/github/workflows/check.yml",
       "bytes": 2931,
       "mode": "664",
-      "sha256": "029253bd98bd9552ede21ae2ccb00db8d6601f426b28747592af21e4f8a1b78a"
+      "sha256": "7a42a1775439912e6b174d4d5ec8615d0cae528bafe52669edb8740949d3fa56"
     },
     {
       "path": "release/templates/github/workflows/release-verify.yml",
       "bytes": 17976,
       "mode": "664",
-      "sha256": "c0c9fb3728e974f54721ef8c0d2db83359fc3ef7cb5b10cc5c23d25852ee1b95"
+      "sha256": "9bee758f4a0ca4edd7c25bd4b0c928184524408564f5937c42cebaffdb3aaafb"
     },
     {
       "path": "scripts/astro-dev-media.mjs",
@@ -892,6 +898,12 @@
       "sha256": "d9117cd371f2b342f6f37d759b6ca2363eb46301fc82f9304e3553f53c4e76e3"
     },
     {
+      "path": "scripts/prepare-ci-disk.sh",
+      "bytes": 2382,
+      "mode": "664",
+      "sha256": "e011a5c491a78f8d3e1fc4a0d651674fdaec76fec73faeb6ba1ee1363fbfd46a"
+    },
+    {
       "path": "scripts/prepare-tool-directories.mjs",
       "bytes": 545,
       "mode": "664",
@@ -1027,7 +1039,7 @@
       "path": "server/package.json",
       "bytes": 837,
       "mode": "664",
-      "sha256": "3b03ff7f08cee5fe7b6277a3bdc473e70f326c60c3192177c4c14ef880d7a167"
+      "sha256": "04edeea6b7929fa0f5c9b221a836453a8e77612fffb043e28e57c91d44b23619"
     },
     {
       "path": "server/src/build/artifacts/index.ts",
@@ -1411,7 +1423,7 @@
       "path": "site/package.json",
       "bytes": 962,
       "mode": "664",
-      "sha256": "9167a5477745840738d2b162bd2eeffcaff1d04cd6568acd613f0e08f03efdfa"
+      "sha256": "fdf4d4a4f1fad395b0a04f95047e5fdac2df6e54679c8d22822319b8a69471d3"
     },
     {
       "path": "site/src/components/ArticlesSearch.tsx",
@@ -1573,7 +1585,7 @@
       "path": "studio/package.json",
       "bytes": 809,
       "mode": "664",
-      "sha256": "2f4bbc42e4a3a92501b4740f8727a9006b366ff03a4a2596ac284a27270f2cc3"
+      "sha256": "fdf76223e26558d010bba37774ad22d72219d07f11a8f88e789241a97501f6ee"
     },
     {
       "path": "studio/public/licenses/NotoSansTC-Fontsource-LICENSE.txt",
@@ -3299,9 +3311,9 @@
     },
     {
       "path": "tests/integration/release-package.test.ts",
-      "bytes": 22011,
+      "bytes": 23496,
       "mode": "664",
-      "sha256": "05538e7c809651143df9d02e672c861095272141a7584ec03eecd43e71ee97d4"
+      "sha256": "8fde8cce8d371013d61b31ca7df8b7f6db68446cf49de4699e72d68ee3ad0d25"
     },
     {
       "path": "tests/integration/release-start.test.ts",
@@ -3512,6 +3524,12 @@
       "bytes": 3348,
       "mode": "664",
       "sha256": "27a2f44e890213d10ab4709bdb784b901cf6db9690646fcbbcf6b8ba18b49d06"
+    },
+    {
+      "path": "tests/unit/ci-disk.test.ts",
+      "bytes": 8015,
+      "mode": "664",
+      "sha256": "e64b710139cf3933b123d7d578271c3e6aad8405b9edf0b0189b843d4083d4b6"
     },
     {
       "path": "tests/unit/code-language.test.ts",

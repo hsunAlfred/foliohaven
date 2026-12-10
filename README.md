@@ -91,7 +91,7 @@ docker compose down
 
 | 工具                | 要求與用途                                                |
 | ------------------- | --------------------------------------------------------- |
-| Node.js／pnpm       | `26.13.1`／`12.24.0`；見 `.node-version`、`package.json`  |
+| Node.js／pnpm       | `26.15.0`／`12.28.0`；見 `.node-version`、`package.json`  |
 | FFmpeg／ffprobe     | 圖片以外的媒體處理與檢查；Debian 的 `ffmpeg` 套件包含兩者 |
 | Bash、flock         | 啟動腳本與程序鎖；Debian 的 `util-linux` 提供 flock       |
 | Python 3、make、g++ | 原生相依套件需要的編譯工具                                |
@@ -184,6 +184,8 @@ Docker 使用者在容器內執行，或在主機為各命令加上 `docker comp
 | `pnpm verify:quick`                       | 日常快速檢查與必要 Chromium 操作            |
 | `pnpm verify`                             | 完整品質檢查、測試、正式 Build 與瀏覽器流程 |
 
+修改文章、Metadata、文件及介面文字時，作者與 AI Agent 依[文字風格與改稿](docs/blog/文字風格與改稿.md)確認編輯授權、核對原意與網站資料，並通讀修改範圍。文章與設定另依上述命令驗證，建立網站後核對實際輸出。
+
 測試使用隔離副本；不需要保留範例文章才能測試自己的網站。單獨執行 E2E 的瀏覽器報告位於私有 `.foliohaven/reports/playwright/`；`verify` 的分片報告位於 `.foliohaven/reports/verification/`。完整驗證需執行多組媒體與瀏覽器操作，時間依機器而異；不要同時修改受驗證的來源。
 
 `pnpm test:integration` 及 `pnpm verify` 包含真實服務啟停測試，需先釋放 `4321`、`5173`、`3001`。原生環境先保存並以 Ctrl-C 停止自己的作者服務；測試完成後再 `pnpm start`。Docker 先保存並停止 app／repair，再使用同版本的一次性容器驗證：
@@ -244,6 +246,7 @@ docker compose up -d --wait --wait-timeout 600 app
 | [網站開發與品質標準](docs/blog/網站開發與品質標準.md)                           | 人與 Agent 共用的效能、SEO、無障礙與交付基準 |
 | [SEO 設定與繼承](docs/blog/SEO設定與繼承.md)                                    | 全域、頁型、單筆策略、生效來源與確認流程     |
 | [新增文章流程](docs/blog/新增文章流程.md)                                       | Studio／IDE 管理 HTML、Metadata、SEO 與媒體  |
+| [文字風格與改稿](docs/blog/文字風格與改稿.md)                                   | 作者與 Agent 共用的編輯與閱讀核對指南 |
 | [版本更新與備份](docs/blog/版本更新與備份.md)                                   | 保留自訂程式與作者資料的更新及復原方式       |
 | [Cloudflare 部署](docs/deployment/Cloudflare部署.md)                            | Workers／R2 發布、首次網域分流與失敗處理     |
 | [資料與技術架構規格](<docs/blog/全靜態部落格系統 — 需求與技術架構規格 v1.0.md>) | 資料模型、路由、API、安全及建置契約          |
