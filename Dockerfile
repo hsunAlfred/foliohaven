@@ -75,7 +75,7 @@ FROM scratch AS dist-export
 COPY --from=builder /workspaces/foliohaven/dist/ /
 
 FROM browser-toolchain AS release
-ARG RELEASE_VERSION=1.1.3
+ARG RELEASE_VERSION=1.1.4
 COPY --chown=node:node . .
 ENV FOLIOHAVEN_RELEASE_VERSION=${RELEASE_VERSION}
 RUN node --input-type=module -e "import fs from 'node:fs'; if (JSON.parse(fs.readFileSync('package.json')).version !== process.env.FOLIOHAVEN_RELEASE_VERSION) throw new Error('RELEASE_VERSION_MISMATCH')" \

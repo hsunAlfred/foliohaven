@@ -1,4 +1,6 @@
 import { privateResource } from '../workspace-paths.mjs';
+import { readAssetCacheManifest } from '../asset-cache.mjs';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -259,7 +261,25 @@ export async function runDeployment({
       expectedSnapshotRevision: successfulBuild.snapshotRevision,
       ...(signal ? { signal } : {}),
     });
-    context.manifest = splitManifest(captured.manifest, config);
+    let immutablePaths;
+    try {
+      immutablePaths = await readAssetCacheManifest(
+        join(root, 'source'),
+        new Map(
+          captured.manifest.entries
+            .filter((entry) => entry.kind === 'file')
+            .map((entry) => [entry.path, entry]),
+        ),
+        { signal },
+      );
+    } catch {
+      cancelled(signal);
+      throw new CloudflareError(
+        'CLOUDFLARE_ASSET_CACHE_INVALID',
+        '建置資源的快取清單與固定產物不符；未開始上傳，請重新建置並保留紀錄。',
+      );
+    }
+    context.manifest = splitManifest(captured.manifest, config, immutablePaths);
     for (const file of context.manifest.filter(
       (entry) => entry.target === 'r2',
     ))

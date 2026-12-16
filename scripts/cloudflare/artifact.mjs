@@ -4,6 +4,10 @@ import { dirname, extname } from 'node:path';
 import { parse } from 'parse5';
 import { CloudflareError, cancelled } from './errors.mjs';
 import {
+  IMMUTABLE_CACHE_CONTROL,
+  REVALIDATE_CACHE_CONTROL,
+} from '../asset-cache.mjs';
+import {
   digest,
   hashFile,
   privateDirectory,
@@ -39,7 +43,7 @@ const mimeTypes = {
   '.webmanifest': 'application/manifest+json',
 };
 
-export function splitManifest(artifact, config) {
+export function splitManifest(artifact, config, immutablePaths = new Set()) {
   const files = [];
   for (const entry of artifact.entries) {
     if (entry.kind !== 'file') continue;
@@ -76,6 +80,14 @@ export function splitManifest(artifact, config) {
     files.push({
       ...entry,
       target,
+      ...(target === 'r2'
+        ? {
+            cacheControl:
+              immutablePaths.has(entry.path) && entry.path.startsWith('assets/')
+                ? IMMUTABLE_CACHE_CONTROL
+                : REVALIDATE_CACHE_CONTROL,
+          }
+        : {}),
       mime:
         mimeTypes[extname(entry.path).toLowerCase()] ??
         'application/octet-stream',

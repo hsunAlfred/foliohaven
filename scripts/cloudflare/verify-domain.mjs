@@ -10,6 +10,11 @@ import { parse } from 'parse5';
 import { normalizeSearchQuery } from '@foliohaven/core';
 import { CloudflareError, cancelled } from './errors.mjs';
 import { hasUploadProof } from './state.mjs';
+import { IMMUTABLE_CACHE_CONTROL } from '../asset-cache.mjs';
+import {
+  publicCacheControlMatches,
+  validCacheControl,
+} from './cache-policy.mjs';
 import {
   digestPattern,
   hashFile,
@@ -24,6 +29,15 @@ const requestTimeout = 5 * 60_000;
 const textLimit = 25 * 1024 * 1024;
 const browserLimit = 32 * 1024 * 1024;
 const fail = (code, message) => new CloudflareError(code, message);
+
+function verifyCacheControl(file, headers) {
+  if (file.cacheControl === undefined) return;
+  if (!publicCacheControlMatches(headers['cache-control'], file.cacheControl))
+    throw fail(
+      'CLOUDFLARE_DOMAIN_CACHE_CONTROL',
+      '公開資源的快取設定與本次部署不同；請檢查 R2 metadata 與 Cloudflare 快取規則。',
+    );
+}
 
 /** 僅接受公開 HTTPS 根網址；不把路徑、userinfo 或顯式 port 當成網站名稱。 */
 export function normalizeDomain(value) {
@@ -894,6 +908,10 @@ export function createDomainVerifier({
     for (const file of context.manifest) {
       if (
         !validPath(file.path) ||
+        !validCacheControl(file.cacheControl) ||
+        (file.cacheControl !== undefined && file.target !== 'r2') ||
+        (file.cacheControl === IMMUTABLE_CACHE_CONTROL &&
+          !file.path.startsWith('assets/')) ||
         seen.has(file.path) ||
         !['r2', 'worker'].includes(file.target) ||
         !Number.isSafeInteger(file.byteSize) ||
@@ -1066,6 +1084,7 @@ export function createDomainVerifier({
               'CLOUDFLARE_DOMAIN_CONTENT',
               '公開網址內容與本次部署不同；請檢查 Worker 版本、R2 分流或舊快取。',
             );
+          verifyCacheControl(file, response.headers);
           if (collect) texts.set(file.path, response.body.toString('utf8'));
           if (file.path.endsWith('.html')) {
             const actual = htmlData(texts.get(file.path));
@@ -1133,6 +1152,7 @@ export function createDomainVerifier({
                 'CLOUDFLARE_DOMAIN_MEDIA_HEAD',
                 '媒體 HEAD 的狀態、大小或 MIME 不正確。',
               );
+            verifyCacheControl(file, response.headers);
             return { httpStatus: 200, byteSize: file.byteSize };
           });
         }
@@ -1177,6 +1197,7 @@ export function createDomainVerifier({
                   'CLOUDFLARE_DOMAIN_VIDEO_RANGE',
                   '影片 Range 的 206、Content-Range、長度或內容不正確。',
                 );
+              verifyCacheControl(file, response.headers);
               return { httpStatus: 206, byteSize: length };
             });
           await check('video-range-unsatisfied', path, async () => {

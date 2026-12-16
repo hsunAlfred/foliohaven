@@ -179,7 +179,20 @@ http.host eq "blog.example.com" and
 | Status Code TTL | 不另外新增 |
 | Place at | 有前面的通用 TTL 規則時置於其後，避免被強制長效快取覆蓋 |
 
-Edge TTL 對應選項為 `Use cache-control header if present, bypass cache if not`。尊重物件的 `Cache-Control`，不要用強制 Edge TTL 或 Browser TTL 長期覆蓋重新驗證。上傳器對可變 URL 使用 `public, max-age=0, must-revalidate`；同一媒體 URL 更新後，不能繼續長時間顯示舊檔。介面及規則優先順序見 [Cache Rules 設定](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)與[規則順序](https://developers.cloudflare.com/cache/how-to/cache-rules/order/)。
+Edge TTL 對應選項為 `Use cache-control header if present, bypass cache if not`，Browser TTL 保持 `Respect origin`。發布工具依建置清單為 R2 物件設定下列 `Cache-Control`；不要把整個 `/assets/` 或 `/media/` 強制改成同一個長期 TTL。
+
+| 資源                                                                   | Cache-Control                         |
+| ---------------------------------------------------------------------- | ------------------------------------- |
+| 由建置清單確認、內容變更就會換 hash URL 的 CSS、JavaScript、字型等資源 | `public, max-age=31536000, immutable` |
+| 固定 URL 的圖片、影片、圖示、自訂檔案及其他資源                        | `public, max-age=0, must-revalidate`  |
+
+`max-age=0` 允許保存副本，但再次使用前須向來源核對；內容未變且 ETag 相符時可回傳 304。媒體的 UUID 用於識別同一媒體，重新處理後 URL 可能保持相同，因此沿用重新驗證。介面及規則優先順序見 [Cache Rules 設定](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)與[規則順序](https://developers.cloudflare.com/cache/how-to/cache-rules/order/)。
+
+Build 自動產生 `assets/foliohaven-cache.json`，只記錄經建置核對的公開資源路徑、大小與 SHA256；這份檔案隨完整 `dist/` 交付，自身維持重新驗證。不要在公開資源目錄放同名檔案或手動編輯它。未列入清單的資源採重新驗證，檔名看似帶 hash 也不會直接取得長期快取；HTML、搜尋索引、RSS 與 Sitemap 保留原有重新驗證行為。本機 `4321`、`4322` 維持即時更新所需的預覽快取設定。
+
+已上線網站需使用新版程式重新執行 `pnpm deploy:cloudflare`，才會更新 R2 的快取設定。內容相同但快取設定不同的物件會先備份再更新，不會只因內容相同就略過；原已遵循來源標頭的 Cloudflare 規則可沿用。
+
+不可變資源的 URL 不得重用為其他內容。一般發布也不能把既有 immutable URL 降為重新驗證，即使內容相同也會停止；請保留原建置證明，或為新的固定資源選用新 URL。受控還原仍會原樣回復原始 HTTP metadata；還原、舊版工具或控制台操作不會撤回讀者先前保存的一年快取，因此還原後也須維持已發布 hash URL 的內容不變。
 
 HTML、XML、JSON、TXT 也不得被其他 SPA fallback、去副檔名或全站補尾斜線規則改寫。例如 `/sitemap-index.xml` 應直接回 XML，而不是轉到 `/sitemap-index.xml/` 或首頁。
 
@@ -223,7 +236,7 @@ pnpm verify:cloudflare --domain https://blog.example.com --deployment <UUID>
 
 `<UUID>` 是說明用代稱，執行時請換成實際值，不輸入角括號。Docker 同樣在前面加 `docker compose exec app`。
 
-命令會檢查這次網站的公開檔案、MIME、XML 原路徑、404、SEO 與影片 Range，並以 Chromium、Firefox、WebKit 檢查頁面及影片播放、跳轉後續播；報告與截圖保存在 `.foliohaven/reports/cloudflare/<UUID>/`。網址須是公開 HTTPS 根網址，不能指定本機、私有網路、其他 port 或額外路徑。
+命令會檢查這次網站的公開檔案、MIME、XML 原路徑、404、SEO 與影片 Range。對新部署中已記錄明確快取策略的 R2 資源，另核對 GET、HEAD 及影片 Range 回應的 `Cache-Control`；被規則覆蓋的 TTL 或不符的策略會回報失敗。舊部署清單維持原有驗收範圍。命令也以 Chromium、Firefox、WebKit 檢查頁面及影片播放、跳轉後續播；報告與截圖保存在 `.foliohaven/reports/cloudflare/<UUID>/`。網址須是公開 HTTPS 根網址，不能指定本機、私有網路、其他 port 或額外路徑。
 
 報告的 `scope: automatic`、`status: passed` 與收據中的 `domainVerification` 記錄自動檢查結果；`manualVerification: pending` 表示控制台與人工項目仍需另行確認。自動命令成功不代表人工項目已完成。每次重新驗證會先標為待驗收；取消或發生錯誤會保存本次已完成的檢查，不沿用上次的通過結果。`404.html` 會透過專屬的不存在網址核對錯誤頁，不要求明確的 `/404.html` 本身也回 404。
 
@@ -239,7 +252,9 @@ pnpm verify:cloudflare --domain https://blog.example.com --deployment <UUID>
 
 ## 7. 後續更新、查詢與還原
 
-修改內容、設定、頁面或版型後，先在本機確認，再執行相同 `pnpm deploy:cloudflare`。指令重新 Build，核對同名 Worker、略過相同的 R2 內容，並發布新版本；不必每次重建網域規則。
+修改內容、設定、頁面或版型後，先在本機確認，再執行相同 `pnpm deploy:cloudflare`。指令重新 Build，核對同名 Worker，略過內容、快取設定與其他 metadata 都相同的 R2 物件，並發布新版本；不必每次重建網域規則。
+
+同一不可變 URL 若已有不同內容，發布會停止並保留遠端物件；請檢查自訂輸出命名與來源，讓變更後的內容取得新的 hash URL，再重新發布。既有部署紀錄沒有快取策略欄位時，按原版方式查詢；還原保留備份中的原始 HTTP metadata，不將新分類套入舊備份。
 
 查詢一次部署的實際遠端狀態：
 
@@ -261,7 +276,7 @@ Worker 會以原版本建立一筆新的部署，因此部署識別碼會改變�
 
 幾項使用界線：
 
-- 覆寫前會先把本輪全部舊檔備份到 `.foliohaven/deployments/<UUID>/backups/r2/`。請預留足夠磁碟，不清除這些紀錄來排錯。
+- 覆寫前會先把本輪全部舊檔備份到 `.foliohaven/deployments/<UUID>/backups/r2/`，包含只更新快取設定、內容相同的物件。還原保留備份中的原始 HTTP metadata。請預留足夠磁碟，不清除這些紀錄來排錯。
 - R2 同一 key 的新內容一寫入，就可能被舊網站讀到。R2、Worker 與 CDN 沒有全站原子切換；Worker 發布失敗不代表線上完全沒變。
 - 成功的新 key 與舊版未再引用的 key 會保留。工具不鏡像清空 bucket、不自動清 CDN，也不自動按天數刪除本機備份。
 - 單次條件式 PUT 與 multipart 的並寫保護不同；不要從別台主機或控制台同時改同一 bucket。

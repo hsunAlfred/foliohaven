@@ -4,6 +4,9 @@ export interface DomainFile {
   readonly byteSize: number;
   readonly sha256: string;
   readonly mime: string;
+  readonly cacheControl?:
+    | 'public, max-age=0, must-revalidate'
+    | 'public, max-age=31536000, immutable';
 }
 export interface DomainContext {
   readonly repositoryRoot: string;

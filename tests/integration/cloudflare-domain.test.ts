@@ -13,6 +13,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeSearchQuery } from '@foliohaven/core';
 import {
+  IMMUTABLE_CACHE_CONTROL,
+  REVALIDATE_CACHE_CONTROL,
+} from '../../scripts/asset-cache.mjs';
+import {
   buildProcessEnvironment,
   runControlledProcess,
 } from '@foliohaven/server';
@@ -581,6 +585,128 @@ describe('Cloudflare domain validation and safe networking', () => {
       '/content/site.json',
     ]);
   });
+
+  it('checks frozen cache policies on GET, HEAD and video ranges while accepting equivalent directives', async () => {
+    const f = await fixture({ video: true });
+    const context: DomainContext = {
+      ...f.context,
+      manifest: f.context.manifest.map((file) =>
+        file.target === 'r2'
+          ? {
+              ...file,
+              cacheControl: file.path.startsWith('assets/')
+                ? IMMUTABLE_CACHE_CONTROL
+                : REVALIDATE_CACHE_CONTROL,
+            }
+          : file,
+      ),
+    };
+    const report = await createDomainVerifier({
+      lookup: f.lookup,
+      request: async (url, options) => {
+        const response = await f.request(url, options);
+        if (
+          !context.manifest.some(
+            (file) => file.target === 'r2' && '/' + file.path === url.pathname,
+          )
+        )
+          return response;
+        return {
+          ...response,
+          headers: {
+            ...response.headers,
+            'Cache-Control': url.pathname.startsWith('/assets/')
+              ? ' IMMUTABLE , MAX-AGE = 31536000 , PUBLIC '
+              : ' MUST-REVALIDATE , MAX-AGE = 0 , PUBLIC ',
+          },
+        };
+      },
+      runBrowsers: browserSuccess,
+    })(context, domain);
+    expect(report.status).toBe('passed');
+    expect(
+      report.checks
+        .filter((check) => check.code.startsWith('video-range-'))
+        .map((check) => check.httpStatus),
+    ).toEqual([206, 206, 206, 416]);
+  });
+
+  it.each(['get', 'head', 'range', 'missing', 'duplicate-ttl'] as const)(
+    'rejects missing or overridden public cache policy: %s',
+    async (kind) => {
+      const f = await fixture({ video: true });
+      const context: DomainContext = {
+        ...f.context,
+        manifest: f.context.manifest.map((file) =>
+          file.target === 'r2'
+            ? {
+                ...file,
+                cacheControl: file.path.startsWith('assets/')
+                  ? IMMUTABLE_CACHE_CONTROL
+                  : REVALIDATE_CACHE_CONTROL,
+              }
+            : file,
+        ),
+      };
+      const report = await createDomainVerifier({
+        lookup: f.lookup,
+        request: async (url, options) => {
+          const response = await f.request(url, options);
+          const file = context.manifest.find(
+            (file) => file.target === 'r2' && '/' + file.path === url.pathname,
+          );
+          if (!file) return response;
+          let value: string | undefined = file.cacheControl;
+          if (
+            (kind === 'get' &&
+              options.method === 'GET' &&
+              !options.headers.Range &&
+              url.pathname === '/assets/site.css') ||
+            (kind === 'head' &&
+              options.method === 'HEAD' &&
+              url.pathname === '/assets/site.css') ||
+            (kind === 'range' &&
+              options.headers.Range &&
+              response.statusCode === 206)
+          )
+            value = file.path.startsWith('assets/')
+              ? REVALIDATE_CACHE_CONTROL
+              : IMMUTABLE_CACHE_CONTROL;
+          if (kind === 'missing' && url.pathname === '/assets/site.css')
+            value = undefined;
+          if (kind === 'duplicate-ttl' && url.pathname === '/assets/site.css')
+            value = 'public, max-age=31536000, max-age=0, immutable';
+          return {
+            ...response,
+            headers: {
+              ...response.headers,
+              ...(value === undefined ? {} : { 'cache-control': value }),
+            },
+          };
+        },
+        runBrowsers: browserSuccess,
+      })(context, domain);
+      expect(report.status).toBe('failed');
+      expect(
+        report.checks.some(
+          (check) => check.errorCode === 'CLOUDFLARE_DOMAIN_CACHE_CONTROL',
+        ),
+      ).toBe(true);
+      const expectedCode =
+        kind === 'head'
+          ? 'media-head'
+          : kind === 'range'
+            ? 'video-range-single'
+            : 'file';
+      expect(
+        report.checks.some(
+          (check) =>
+            check.code === expectedCode &&
+            check.errorCode === 'CLOUDFLARE_DOMAIN_CACHE_CONTROL',
+        ),
+      ).toBe(true);
+    },
+  );
 
   it('keeps an injected fake transport offline instead of enabling native video connections', async () => {
     const f = await fixture({ video: true });

@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { S3Client } from '@aws-sdk/client-s3';
 import { createR2, multipartSizing } from '../../scripts/cloudflare/r2.mjs';
+import { IMMUTABLE_CACHE_CONTROL } from '../../scripts/asset-cache.mjs';
 import type { R2Context, R2File } from '../../scripts/cloudflare/r2.mjs';
 
 function required<T>(value: T | undefined | null): T {
@@ -554,6 +555,273 @@ describe('Cloudflare R2 S3 protocol and recovery', () => {
     ]);
   });
 
+  it('upgrades identical bytes to frozen immutable metadata and restores the original headers', async () => {
+    const f = await fixture();
+    const key = 'assets/site.Abc12345.css';
+    const originalHeaders = {
+      'content-type': 'text/css',
+      'cache-control': CACHE,
+      'x-amz-meta-alfred-sha256': hash('same'),
+      'x-amz-meta-alfred-byte-size': '4',
+      'x-amz-meta-alfred-deployment-id': randomUUID(),
+    };
+    await f.seed(key, 'same', originalHeaders);
+    const file = await f.source(key, 'same', 'text/css');
+    file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+    const records = await f.adapter.prepare(f.context);
+    expect(records[0]?.action).toBe('overwrite');
+    expect(records[0]?.cacheControl).toBe(IMMUTABLE_CACHE_CONTROL);
+    expect(f.events.some((event) => event.startsWith('PUT'))).toBe(false);
+    await f.adapter.upload(f.context);
+    expect(f.objects.get(key)?.headers['cache-control']).toBe(
+      IMMUTABLE_CACHE_CONTROL,
+    );
+    expect(
+      (await f.adapter.status(f.context, { verifyContent: true })).complete,
+    ).toBe(true);
+    await f.adapter.restore(f.context);
+    expect(f.objects.get(key)?.headers).toEqual(originalHeaders);
+    expect(await readFile(required(f.objects.get(key)).path, 'utf8')).toBe(
+      'same',
+    );
+  });
+
+  it('skips already correct immutable objects without renaming prior deployment metadata', async () => {
+    const f = await fixture();
+    const key = 'assets/font.Abc12345.woff2';
+    const oldId = randomUUID();
+    await f.seed(key, 'same', {
+      'content-type': 'font/woff2',
+      'cache-control': IMMUTABLE_CACHE_CONTROL,
+      'x-amz-meta-foliohaven-sha256': hash('same'),
+      'x-amz-meta-foliohaven-byte-size': '4',
+      'x-amz-meta-foliohaven-deployment-id': oldId,
+    });
+    const file = await f.source(key, 'same', 'font/woff2');
+    file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+    expect((await f.adapter.prepare(f.context))[0]?.action).toBe('skip');
+    await f.adapter.upload(f.context);
+    expect(f.events.some((event) => event.startsWith('PUT'))).toBe(false);
+    expect(
+      f.objects.get(key)?.headers['x-amz-meta-foliohaven-deployment-id'],
+    ).toBe(oldId);
+  });
+
+  it.each([
+    'new-immutable',
+    'existing-immutable',
+    'duplicate-remote-ttl',
+  ] as const)(
+    'rejects changed bytes for a protected URL before any write: %s',
+    async (kind) => {
+      const f = await fixture();
+      await f.source('assets/new.css', 'new');
+      const key = 'assets/site.Abc12345.css';
+      await f.seed(key, 'old', {
+        'cache-control':
+          kind === 'new-immutable'
+            ? CACHE
+            : kind === 'existing-immutable'
+              ? IMMUTABLE_CACHE_CONTROL
+              : 'public, max-age=0, max-age=31536000, immutable',
+      });
+      const file = await f.source(key, 'new');
+      file.cacheControl =
+        kind === 'new-immutable' ? IMMUTABLE_CACHE_CONTROL : CACHE;
+      await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+        code: 'R2_IMMUTABLE_CONFLICT',
+      });
+      expect(
+        f.events.some((event) => /^(?:PUT|POST|DELETE) /u.test(event)),
+      ).toBe(false);
+      expect(f.objects.has('assets/new.css')).toBe(false);
+    },
+  );
+
+  it.each(['new-policy', 'existing-policy'] as const)(
+    'checks actual immutable remote bytes instead of trusting custom SHA metadata: %s',
+    async (kind) => {
+      const f = await fixture();
+      const key = 'assets/site.Abc12345.css';
+      await f.seed(key, 'evil', {
+        'content-type': 'text/css',
+        'cache-control':
+          kind === 'new-policy' ? CACHE : IMMUTABLE_CACHE_CONTROL,
+        'x-amz-meta-foliohaven-sha256': hash('same'),
+        'x-amz-meta-foliohaven-byte-size': '4',
+        'x-amz-meta-foliohaven-deployment-id': randomUUID(),
+      });
+      const file = await f.source(key, 'same', 'text/css');
+      file.cacheControl =
+        kind === 'new-policy' ? IMMUTABLE_CACHE_CONTROL : CACHE;
+      await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+        code: 'R2_IMMUTABLE_CONFLICT',
+      });
+      expect(f.events).toContain('GET ' + key);
+      expect(
+        f.events.some((event) => /^(?:PUT|POST|DELETE) /u.test(event)),
+      ).toBe(false);
+      expect(await readFile(required(f.objects.get(key)).path, 'utf8')).toBe(
+        'evil',
+      );
+    },
+  );
+
+  it.each(['public, immutable', 'public, max-age=0, immutable'])(
+    'protects a remote immutable flag regardless of explicit freshness: %s',
+    async (cacheControl) => {
+      const f = await fixture();
+      const key = 'assets/site.Abc12345.css';
+      await f.seed(key, 'old', { 'cache-control': cacheControl });
+      const file = await f.source(key, 'new');
+      file.cacheControl = CACHE;
+      await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+        code: 'R2_IMMUTABLE_CONFLICT',
+      });
+      expect(
+        f.events.some((event) => /^(?:PUT|POST|DELETE) /u.test(event)),
+      ).toBe(false);
+    },
+  );
+
+  it.each(['new-immutable', 'existing-immutable'] as const)(
+    'rejects protected size changes before reading the remote body: %s',
+    async (kind) => {
+      const f = await fixture();
+      const key = 'assets/site.Abc12345.css';
+      await f.seed(key, 'larger old body', {
+        'cache-control':
+          kind === 'new-immutable' ? CACHE : IMMUTABLE_CACHE_CONTROL,
+      });
+      const file = await f.source(key, 'new');
+      file.cacheControl =
+        kind === 'new-immutable' ? IMMUTABLE_CACHE_CONTROL : CACHE;
+      await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+        code: 'R2_IMMUTABLE_CONFLICT',
+      });
+      expect(f.events).toContain('HEAD ' + key);
+      expect(f.events.some((event) => event.startsWith('GET '))).toBe(false);
+      expect(
+        f.events.some((event) => /^(?:PUT|POST|DELETE) /u.test(event)),
+      ).toBe(false);
+    },
+  );
+
+  it.each([
+    'public, immutable',
+    'public, max-age=0, immutable',
+    IMMUTABLE_CACHE_CONTROL,
+  ])(
+    'rejects policy downgrade even when immutable bytes are unchanged: %s',
+    async (cacheControl) => {
+      const f = await fixture();
+      const key = 'assets/site.Abc12345.css';
+      const original = await f.seed(key, 'same', {
+        'cache-control': cacheControl,
+      });
+      const file = await f.source(key, 'same');
+      file.cacheControl = CACHE;
+      await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+        code: 'R2_IMMUTABLE_POLICY_CONFLICT',
+      });
+      expect(f.events).toContain('GET ' + key);
+      expect(
+        f.events.some((event) => /^(?:PUT|POST|DELETE) /u.test(event)),
+      ).toBe(false);
+      expect(f.objects.get(key)?.headers).toEqual(original.headers);
+      expect(await readFile(required(f.objects.get(key)).path, 'utf8')).toBe(
+        'same',
+      );
+    },
+  );
+
+  it('reconciles an immutable PUT whose response was lost using the frozen new policy', async () => {
+    const f = await fixture();
+    const key = 'assets/site.Abc12345.js';
+    const file = await f.source(key, 'new', 'application/javascript');
+    file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+    f.controls.losePut = key;
+    await f.adapter.prepare(f.context);
+    await f.adapter.upload(f.context);
+    expect((await f.adapter.status(f.context)).complete).toBe(true);
+    expect(f.objects.get(key)?.headers['cache-control']).toBe(
+      IMMUTABLE_CACHE_CONTROL,
+    );
+    expect(f.events.filter((event) => event.startsWith('PUT'))).toEqual([
+      'PUT ' + key,
+    ]);
+  });
+
+  it('resolves a pending immutable PUT from its recorded header without repeating mutation', async () => {
+    const f = await fixture();
+    const key = 'assets/site.Abc12345.js';
+    const file = await f.source(key, 'new', 'application/javascript');
+    file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+    f.controls.latePut = key;
+    await f.adapter.prepare(f.context);
+    await expect(f.adapter.upload(f.context)).rejects.toMatchObject({
+      code: 'R2_RESULT_UNKNOWN',
+    });
+    await required(f.controls.releaseLate)();
+    expect((await f.adapter.status(f.context)).complete).toBe(true);
+    expect(f.objects.get(key)?.headers['cache-control']).toBe(
+      IMMUTABLE_CACHE_CONTROL,
+    );
+    expect(f.events.filter((event) => event.startsWith('PUT'))).toEqual([
+      'PUT ' + key,
+    ]);
+  });
+
+  it('retains absent legacy record fields even for hashed-looking URLs', async () => {
+    const f = await fixture();
+    const key = 'assets/site.Abc12345.js';
+    await f.source(key, 'new', 'application/javascript');
+    f.controls.losePut = key;
+    const records = await f.adapter.prepare(f.context);
+    expect(Object.hasOwn(required(records[0]), 'cacheControl')).toBe(false);
+    await f.adapter.upload(f.context);
+    expect(f.objects.get(key)?.headers['cache-control']).toBe(CACHE);
+    expect((await f.adapter.status(f.context)).complete).toBe(true);
+  });
+
+  it.each(['different', 'missing'] as const)(
+    'rejects drift between frozen manifest and prepared record policy: %s',
+    async (kind) => {
+      const f = await fixture();
+      const file = await f.source('assets/site.Abc12345.css', 'same');
+      file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+      const records = await f.adapter.prepare(f.context);
+      if (kind === 'different') required(records[0]).cacheControl = CACHE;
+      else Reflect.deleteProperty(required(records[0]), 'cacheControl');
+      await expect(f.adapter.upload(f.context)).rejects.toMatchObject({
+        code: 'R2_JOURNAL_INVALID',
+      });
+      expect(
+        f.events.some((event) => /^(?:PUT|POST|DELETE) /u.test(event)),
+      ).toBe(false);
+    },
+  );
+
+  it('rejects immutable media before remote reads', async () => {
+    const f = await fixture();
+    const file = await f.source('media/image.webp', 'same');
+    file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+    await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+      code: 'R2_MANIFEST_INVALID',
+    });
+    expect(f.events).toEqual([]);
+  });
+
+  it('rejects unsupported frozen policy values before remote reads', async () => {
+    const f = await fixture();
+    const file = await f.source('assets/site.Abc12345.css', 'same');
+    Reflect.set(file, 'cacheControl', 'public, max-age=60');
+    await expect(f.adapter.prepare(f.context)).rejects.toMatchObject({
+      code: 'R2_MANIFEST_INVALID',
+    });
+    expect(f.events).toEqual([]);
+  });
+
   it('refuses all writes when any old media backup fails', async () => {
     const f = await fixture();
     await f.seed('media/a.txt', 'old');
@@ -840,6 +1108,25 @@ describe('Cloudflare R2 S3 protocol and recovery', () => {
     ).toHaveLength(1);
     expect(f.events.some((event) => event.startsWith('DELETE'))).toBe(false);
     expect(f.uploads.size).toBe(0);
+  });
+
+  it('reconciles a lost multipart Complete with the frozen immutable metadata', async () => {
+    const f = await fixture();
+    const key = 'assets/clip.Abc12345.webm';
+    await bulkSource(f, key);
+    const file = required(f.context.manifest[0]);
+    file.cacheControl = IMMUTABLE_CACHE_CONTROL;
+    f.controls.loseComplete = true;
+    await f.adapter.prepare(f.context);
+    await f.adapter.upload(f.context);
+    expect((await f.adapter.status(f.context)).complete).toBe(true);
+    expect(f.objects.get(key)?.headers['cache-control']).toBe(
+      IMMUTABLE_CACHE_CONTROL,
+    );
+    expect(
+      f.events.filter((event) => event === 'POST ' + key + ' upload'),
+    ).toHaveLength(1);
+    expect(f.events.some((event) => event.startsWith('DELETE'))).toBe(false);
   });
 
   it('leaves an unconfirmed Complete unknown and does not abort or repeat the mutation', async () => {

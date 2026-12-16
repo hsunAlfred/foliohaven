@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { writeFile } from 'node:fs/promises';
 import { astroDevMedia } from '../scripts/astro-dev-media.mjs';
 import { astroDevStyles } from '../scripts/astro-dev-styles.mjs';
+import { astroAssetCache } from '../scripts/astro-asset-cache.mjs';
 import { loadAstroConfigContext } from './src/lib/server/context.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -19,6 +20,7 @@ if (output === undefined)
 if (!isAbsolute(output))
   throw new Error('RENDER_OUTPUT_INVALID：網站輸出必須為絕對路徑。');
 const context = await loadAstroConfigContext();
+const assetCache = astroAssetCache();
 const indexed = new Set(
   context.routeManifest.routes
     .filter((route) => route.index)
@@ -36,6 +38,7 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({ filter: (page) => indexed.has(page) }),
+    assetCache.integration,
     {
       name: 'alfred-empty-sitemap',
       hooks: {
@@ -101,6 +104,7 @@ export default defineConfig({
       },
     },
     plugins: [
+      assetCache.vitePlugin,
       astroDevStyles({ repositoryRoot: workspace }),
       astroDevMedia({
         repositoryRoot: workspace,
