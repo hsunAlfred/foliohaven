@@ -135,7 +135,17 @@
     "scripts/check-release-uids.sh",
     "tests/release/uid-check.mjs",
     "scripts/prepare-ci-disk.sh",
-    "tests/unit/ci-disk.test.ts"
+    "tests/unit/ci-disk.test.ts",
+    "scripts/asset-cache.mjs",
+    "scripts/asset-cache.d.mts",
+    "scripts/astro-asset-cache.mjs",
+    "scripts/astro-asset-cache.d.mts",
+    "scripts/cloudflare/cache-policy.mjs",
+    "scripts/cloudflare/cache-policy.d.mts",
+    "tests/unit/asset-cache.test.ts",
+    "tests/unit/cloudflare-cache-policy.test.ts",
+    "tests/integration/asset-cache-build.test.ts",
+    "tests/integration/cloudflare-cache-state.test.ts"
   ],
   "devcontainerTemplate": "release/templates/devcontainer",
   "githubTemplate": "release/templates/github"

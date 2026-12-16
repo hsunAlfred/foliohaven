@@ -1,7 +1,7 @@
 {
   "format": 1,
   "product": "foliohaven",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "files": [
     {
       "path": ".devcontainer/check-environment.sh",
@@ -43,7 +43,7 @@
       "path": ".env.example",
       "bytes": 637,
       "mode": "664",
-      "sha256": "96e1f9299c6a1306fb252bb8a62884c55baa8006a7b2e7e89e666a675909a0e7"
+      "sha256": "433c8d70e8efe70b9bb5d027a25713518615be30c8d560f4ce1c3f7e9d16cbcb"
     },
     {
       "path": ".gitattributes",
@@ -95,9 +95,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 25299,
+      "bytes": 27732,
       "mode": "664",
-      "sha256": "674498a8e5c15ebe896d2d9cbe6e11c9542fc5d3846237afdeab6b31eaa53412"
+      "sha256": "ea68d594cd32ca6c143a75a210fa3c016d9e32d1fed9e3194eee9ceca7f662b2"
     },
     {
       "path": "cloudflare.config.example.json",
@@ -199,13 +199,13 @@
       "path": "docker-compose.yml",
       "bytes": 1780,
       "mode": "664",
-      "sha256": "76036c88eadce0393ca3f47b7e5e12257530b4f0038432aba91e227a57998b62"
+      "sha256": "49ae72cf892cb195d21e4fe31c65ee9b83b078d937796e5dfd6de79657516722"
     },
     {
       "path": "Dockerfile",
       "bytes": 4125,
       "mode": "664",
-      "sha256": "5228daf5c47d2c6faf7b278acff6c595e9454b165e8f23010196b02d09aca88e"
+      "sha256": "d910c22f42377f4dbeb6ad73f2bf7f9283e0d542b83969e4915b4eed2a7bd7cb"
     },
     {
       "path": "docs/blog/SEO設定與繼承.md",
@@ -221,9 +221,9 @@
     },
     {
       "path": "docs/blog/全靜態部落格系統 — 需求與技術架構規格 v1.0.md",
-      "bytes": 94382,
+      "bytes": 95584,
       "mode": "664",
-      "sha256": "a4996523f9a54ac8fb8c6b0fbf4f6888ff450b6fc3ae721b1096078544878791"
+      "sha256": "c98e6b64696b4a165b1059e11858d37174bfcc899891eb3d7c3f784bb3c8c42b"
     },
     {
       "path": "docs/blog/文字風格與改稿.md",
@@ -245,9 +245,9 @@
     },
     {
       "path": "docs/blog/版本更新與備份.md",
-      "bytes": 19545,
+      "bytes": 21994,
       "mode": "664",
-      "sha256": "05e1860d278dea72727e5bf476686234fabfb0a9963ec7e17b4f5a9c00715096"
+      "sha256": "4c88e3d58b5dd23d067b28978431dfd842c662c731f5ccbc2f0bcc1172f59dcd"
     },
     {
       "path": "docs/blog/網站開發與品質標準.md",
@@ -263,9 +263,9 @@
     },
     {
       "path": "docs/deployment/Cloudflare部署.md",
-      "bytes": 27089,
+      "bytes": 29674,
       "mode": "664",
-      "sha256": "25183c3a41dd651f377f1dc647d556da0a391fd0a01a7859fdc1d07f8735e399"
+      "sha256": "bca3a02f77972ad755f2872e913d7cbebbddebb0f06a94eb327c4d0a3b6ce8be"
     },
     {
       "path": "docs/release/版本發行.md",
@@ -313,13 +313,13 @@
       "path": "package.json",
       "bytes": 3563,
       "mode": "664",
-      "sha256": "0670cc99049bf00d177772d41221f6ccf85b4d3fd8fe072599f78d6b0aecbe61"
+      "sha256": "374949ece2506ea954e49387bd2d2d4008914b2eaf2a662fbf01eb3eea475479"
     },
     {
       "path": "packages/core/package.json",
       "bytes": 604,
       "mode": "664",
-      "sha256": "690420e5765dd4f2f1166738edfca1c7f56970418d7ba1bb95d50c7b2a64d49e"
+      "sha256": "ff9cf76eaf650cff4e75376fc8b326330751e1ca328aebdf2533500a0dd171a6"
     },
     {
       "path": "packages/core/src/content/index.ts",
@@ -487,7 +487,7 @@
       "path": "packages/ui/package.json",
       "bytes": 576,
       "mode": "664",
-      "sha256": "e8b36923df782221ad4c6f6209401f5198b7ddef76dbe5c0c5f45f7ac604a58a"
+      "sha256": "c0af7137950c0cb6920cdb789452110a777cea835df8605d475c939529d49860"
     },
     {
       "path": "packages/ui/src/article/ArticlePage.tsx",
@@ -647,9 +647,9 @@
     },
     {
       "path": "release/manifest.json",
-      "bytes": 4634,
+      "bytes": 5057,
       "mode": "664",
-      "sha256": "d1a2f52cd297bf552f9be48427774dd622f25d2d3a2f689b3b8b62e134d4ceb8"
+      "sha256": "f6441951c33e57e2a1af1d29aa886d00d95daea488c8386f1a39379515f5cd5d"
     },
     {
       "path": "release/public-content.json",
@@ -692,6 +692,30 @@
       "bytes": 17976,
       "mode": "664",
       "sha256": "9bee758f4a0ca4edd7c25bd4b0c928184524408564f5937c42cebaffdb3aaafb"
+    },
+    {
+      "path": "scripts/asset-cache.d.mts",
+      "bytes": 1098,
+      "mode": "664",
+      "sha256": "790de288d6df58f0872df3829d54c901204f9f81dcf9900f6af75bc1ff5ce4ed"
+    },
+    {
+      "path": "scripts/asset-cache.mjs",
+      "bytes": 5441,
+      "mode": "664",
+      "sha256": "3a03b925f6b4e5c220c243e1fed705333568e1dd71ac8b8bc23f39d5f9269097"
+    },
+    {
+      "path": "scripts/astro-asset-cache.d.mts",
+      "bytes": 355,
+      "mode": "664",
+      "sha256": "46de55b2b78204925e0264790ea0fb9873d76f9caf720119acf444c4fdccb272"
+    },
+    {
+      "path": "scripts/astro-asset-cache.mjs",
+      "bytes": 9197,
+      "mode": "664",
+      "sha256": "54bcda71bcb0fadfccd105c38f19da181129eb74fa1a15d85d308115010c9aaf"
     },
     {
       "path": "scripts/astro-dev-media.mjs",
@@ -761,9 +785,9 @@
     },
     {
       "path": "scripts/cloudflare/artifact.mjs",
-      "bytes": 6566,
+      "bytes": 6945,
       "mode": "664",
-      "sha256": "268dd13cc3894405d4b7abd5e5678688ba48210aed9ae5b0a6eb5ad0ab49d69f"
+      "sha256": "92cd234d9331228f0cb1d3dfaccb50853aff045917e2777bbd713a44545f7d73"
     },
     {
       "path": "scripts/cloudflare/browser-proxy.d.mts",
@@ -776,6 +800,18 @@
       "bytes": 11993,
       "mode": "664",
       "sha256": "c502972c70852652dffebaa1fcb74079683968f5f449f59b00954a4fdcc56664"
+    },
+    {
+      "path": "scripts/cloudflare/cache-policy.d.mts",
+      "bytes": 311,
+      "mode": "664",
+      "sha256": "ecc61c5d1b0207027df3a6bde68f6086c54430955702c8265c5214e5a7f9bda2"
+    },
+    {
+      "path": "scripts/cloudflare/cache-policy.mjs",
+      "bytes": 1469,
+      "mode": "664",
+      "sha256": "e0288c2fb1d9294c852af7c8bfdd07a0adaf1995c6941b61deac1f974c4e00e7"
     },
     {
       "path": "scripts/cloudflare/config.mjs",
@@ -803,33 +839,33 @@
     },
     {
       "path": "scripts/cloudflare/r2.d.mts",
-      "bytes": 2421,
+      "bytes": 2526,
       "mode": "664",
-      "sha256": "4f0012d5973bf7b25de6c02084347a4799f6c655c0be3cc6a6d38c016fd5d683"
+      "sha256": "412a035a5b0b2aff9e0a6c559615bd1a3fbe695604ee6b9c4a780c4e7d2bd3a3"
     },
     {
       "path": "scripts/cloudflare/r2.mjs",
-      "bytes": 38362,
+      "bytes": 40165,
       "mode": "664",
-      "sha256": "709b65b86ff54f89857661748e8197b01d3779d68742b026833b9c959b058203"
+      "sha256": "daa60b4ed8224fc13380335e136f4f4164e7eed8bd5fc30cea0fc3fb3a4a0854"
     },
     {
       "path": "scripts/cloudflare/state.mjs",
-      "bytes": 13087,
+      "bytes": 13505,
       "mode": "664",
-      "sha256": "e236a0ddcd6afe618ffb47285c6cadac6fa2ba3d53ee01f43723cce22b5aee5d"
+      "sha256": "427dc4bd2e631636acef05714c876ac8c0bfb85a30c5dd7062c632d94e6d333a"
     },
     {
       "path": "scripts/cloudflare/verify-domain.d.mts",
-      "bytes": 2914,
+      "bytes": 3028,
       "mode": "664",
-      "sha256": "08f9aa72526309a20c40e12a479b752525692f6b9c642dde2aef0a60e0edaef1"
+      "sha256": "4554b8b65ac0030ed4e2ca2f6defaf2dfb3096f88f8b2352459b5142537335f5"
     },
     {
       "path": "scripts/cloudflare/verify-domain.mjs",
-      "bytes": 46737,
+      "bytes": 47629,
       "mode": "664",
-      "sha256": "37a49db3323408adace59ce7702e51dfb8716a6589c352c73a087f9bd5e69a76"
+      "sha256": "9a159e7eb3879223a26ef3aec0dab66e61ce3a21dc95b140c76258629049c42f"
     },
     {
       "path": "scripts/cloudflare/worker.d.mts",
@@ -845,9 +881,9 @@
     },
     {
       "path": "scripts/cloudflare/workflow.mjs",
-      "bytes": 20318,
+      "bytes": 20986,
       "mode": "664",
-      "sha256": "348cc207adb874f6ef09ef8df0f2240cdff7ce412ae06c5e38d59f35a4de3aa3"
+      "sha256": "163c396e3da06e6819cb4be50b625e5ee7a582501f7aab4dc04de2d7ef087ab2"
     },
     {
       "path": "scripts/collect-verification.mjs",
@@ -1039,7 +1075,7 @@
       "path": "server/package.json",
       "bytes": 837,
       "mode": "664",
-      "sha256": "04edeea6b7929fa0f5c9b221a836453a8e77612fffb043e28e57c91d44b23619"
+      "sha256": "b58d58f32523cb3fe401311f94e3c18ce0da5e5a1d36978b68fa5b0511f9b18c"
     },
     {
       "path": "server/src/build/artifacts/index.ts",
@@ -1127,9 +1163,9 @@
     },
     {
       "path": "server/src/build/render/validate.ts",
-      "bytes": 25627,
+      "bytes": 25966,
       "mode": "664",
-      "sha256": "cd98635a2e9f0fe7751b53b9abd1798deb5de3dd305ff83b3ff39e9b0db13624"
+      "sha256": "683944e55328e265e459b0c1076f67d16d6b7802e072fbf618c29aa85355417c"
     },
     {
       "path": "server/src/content/errors.ts",
@@ -1415,15 +1451,15 @@
     },
     {
       "path": "site/astro.config.ts",
-      "bytes": 6211,
+      "bytes": 6374,
       "mode": "664",
-      "sha256": "c0d4a95b1b0ec26cfdc742cce7ef7d87c6bd815d32387b8cf6979a72ee79976d"
+      "sha256": "e41ee57aa9112994735f0f5503cddf7cf0b38cd651de27ecf358abe39e335243"
     },
     {
       "path": "site/package.json",
       "bytes": 962,
       "mode": "664",
-      "sha256": "fdf4d4a4f1fad395b0a04f95047e5fdac2df6e54679c8d22822319b8a69471d3"
+      "sha256": "fd8cf844311aa2a19a199491fbb6f4d4a167d7ee1ebc3b794d3aafbb0936aa81"
     },
     {
       "path": "site/src/components/ArticlesSearch.tsx",
@@ -1585,7 +1621,7 @@
       "path": "studio/package.json",
       "bytes": 809,
       "mode": "664",
-      "sha256": "fdf76223e26558d010bba37774ad22d72219d07f11a8f88e789241a97501f6ee"
+      "sha256": "b16b745af982712e823a349834d6e916c86e5e93b0c4d4e2011ccf9e1282d3c5"
     },
     {
       "path": "studio/public/licenses/NotoSansTC-Fontsource-LICENSE.txt",
@@ -3082,6 +3118,12 @@
       "sha256": "daf12418484460c2521143533082a3bb344bb0b7d87259350aac7ae264fdd95a"
     },
     {
+      "path": "tests/integration/asset-cache-build.test.ts",
+      "bytes": 11683,
+      "mode": "664",
+      "sha256": "2056be6e1854bf5471b75dfe74c5311f85133c0917eca2ff50a18d2ea5d706c3"
+    },
+    {
       "path": "tests/integration/build-coordinator.test.ts",
       "bytes": 15058,
       "mode": "664",
@@ -3112,6 +3154,12 @@
       "sha256": "e6244d11b26e993831e66dc699938ebf2bfd94ebe35a439d930ef1470676022c"
     },
     {
+      "path": "tests/integration/cloudflare-cache-state.test.ts",
+      "bytes": 4614,
+      "mode": "664",
+      "sha256": "46d05a962a87773039f1a29ff6ded2430d57f7c632d166159950d17705e63a95"
+    },
+    {
       "path": "tests/integration/cloudflare-config-workflow.test.ts",
       "bytes": 31109,
       "mode": "664",
@@ -3125,15 +3173,15 @@
     },
     {
       "path": "tests/integration/cloudflare-domain.test.ts",
-      "bytes": 50266,
+      "bytes": 54533,
       "mode": "664",
-      "sha256": "28dfe3b30c58c28f55b6f8e8fe4869da4f40c1dbe72a1c14290ef1d0da5d23a6"
+      "sha256": "ae8bebf845a3df16ad11b563f947ff23f3a375d460f0d2bc624a57e0edf66871"
     },
     {
       "path": "tests/integration/cloudflare-r2.test.ts",
-      "bytes": 34553,
+      "bytes": 45789,
       "mode": "664",
-      "sha256": "fa5d2c95c021f28bfcfd7765a712c9c5e4206778ed0e87b86d9c64c7e14184b5"
+      "sha256": "7d8ff67581ea8d69215128277044aaa8f19518599f215ce9f184523ae75b9fbc"
     },
     {
       "path": "tests/integration/cloudflare-worker.test.ts",
@@ -3508,6 +3556,12 @@
       "sha256": "412830ac5aca1d43b4e5c96422a619ef253b0ec504bfc533eb4ff5a8ccdd8b7d"
     },
     {
+      "path": "tests/unit/asset-cache.test.ts",
+      "bytes": 8228,
+      "mode": "664",
+      "sha256": "5b305d743fa1906b5712832f3162b724dcb0808532b352121ba1b3f8e61f35f4"
+    },
+    {
       "path": "tests/unit/astro-dev-media.test.ts",
       "bytes": 5047,
       "mode": "664",
@@ -3530,6 +3584,12 @@
       "bytes": 8015,
       "mode": "664",
       "sha256": "e64b710139cf3933b123d7d578271c3e6aad8405b9edf0b0189b843d4083d4b6"
+    },
+    {
+      "path": "tests/unit/cloudflare-cache-policy.test.ts",
+      "bytes": 2943,
+      "mode": "664",
+      "sha256": "2dcc3e0a692d404697fb7355d20d82c82e83d96fefbbb93d611c10b6b3934d45"
     },
     {
       "path": "tests/unit/code-language.test.ts",

@@ -5,6 +5,10 @@ import { z } from 'zod';
 import { ConfigSchema } from './config.mjs';
 import { CloudflareError, cancelled } from './errors.mjs';
 import {
+  IMMUTABLE_CACHE_CONTROL,
+  REVALIDATE_CACHE_CONTROL,
+} from '../asset-cache.mjs';
+import {
   atomicJson,
   digest,
   digestPattern,
@@ -35,14 +39,25 @@ export function checkRecordCapacity(value, reserveBytes = 0) {
     );
   return size;
 }
-const FileSchema = z.strictObject({
-  path: z.string().refine(validPath),
-  kind: z.literal('file'),
-  target: z.enum(['worker', 'r2']),
-  byteSize: z.number().int().nonnegative().safe(),
-  sha256: z.string().regex(digestPattern),
-  mime: z.string().min(1).max(150),
-});
+const FileSchema = z
+  .strictObject({
+    path: z.string().refine(validPath),
+    kind: z.literal('file'),
+    target: z.enum(['worker', 'r2']),
+    byteSize: z.number().int().nonnegative().safe(),
+    sha256: z.string().regex(digestPattern),
+    mime: z.string().min(1).max(150),
+    cacheControl: z
+      .enum([REVALIDATE_CACHE_CONTROL, IMMUTABLE_CACHE_CONTROL])
+      .optional(),
+  })
+  .refine(
+    (file) =>
+      file.cacheControl === undefined ||
+      (file.target === 'r2' &&
+        (file.cacheControl !== IMMUTABLE_CACHE_CONTROL ||
+          file.path.startsWith('assets/'))),
+  );
 const ManifestSchema = z.strictObject({
   schemaVersion: z.literal(1),
   artifactDigest: z.string().regex(digestPattern),

@@ -16,6 +16,12 @@ import { freemem } from 'node:os';
 import { Readable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { CloudflareError, cancelled } from './errors.mjs';
+import { IMMUTABLE_CACHE_CONTROL } from '../asset-cache.mjs';
+import {
+  hasImmutableCacheControl,
+  selectedCacheControl,
+  validCacheControl,
+} from './cache-policy.mjs';
 import {
   availableBytes,
   fileBody,
@@ -28,7 +34,6 @@ import {
 const MIB = 1024 ** 2;
 const MAX_OBJECT = 5 * 1024 ** 4 - 5 * 1024 ** 3;
 const MAX_PART = 5 * 1024 ** 3 - 5 * MIB;
-const CACHE = 'public, max-age=0, must-revalidate';
 const SHA = /^[a-f0-9]{64}$/u;
 const UUID =
   /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/iu;
@@ -185,7 +190,7 @@ function managedSha(remote) {
 function desired(record, deploymentId) {
   return {
     ContentType: record.mime,
-    CacheControl: CACHE,
+    CacheControl: selectedCacheControl(record),
     Metadata: {
       'foliohaven-sha256': record.sha256,
       'foliohaven-byte-size': String(record.byteSize),
@@ -200,7 +205,7 @@ function desiredMatches(remote, record, deploymentId, allowPrevious = false) {
     remote.sha256 === record.sha256 &&
     metadata?.sha256 === record.sha256 &&
     remote.headers.ContentType === record.mime &&
-    remote.headers.CacheControl === CACHE &&
+    remote.headers.CacheControl === selectedCacheControl(record) &&
     Object.keys(remote.headers).length === 2 &&
     Object.keys(remote.metadata).length === metadata?.fieldCount &&
     (allowPrevious || metadata?.deploymentId === deploymentId)
@@ -420,6 +425,9 @@ export function createR2({
     for (const file of files) {
       if (
         !safeKey(file.path) ||
+        !validCacheControl(file.cacheControl) ||
+        (file.cacheControl === IMMUTABLE_CACHE_CONTROL &&
+          !file.path.startsWith('assets/')) ||
         paths.has(file.path) ||
         !Number.isSafeInteger(file.byteSize) ||
         file.byteSize < 0 ||
@@ -456,6 +464,7 @@ export function createR2({
         record.byteSize !== file.byteSize ||
         record.sha256 !== file.sha256 ||
         record.mime !== file.mime ||
+        record.cacheControl !== file.cacheControl ||
         !['create', 'skip', 'overwrite'].includes(record.action) ||
         typeof record.status !== 'string'
       )
@@ -516,7 +525,44 @@ export function createR2({
           'R2_LOCAL_FILE_CHANGED',
           '媒體副本與固定清單不符，未開始上傳。',
         );
-      const before = await observe(file.path, false, context.signal ?? signal);
+      const before = await head(file.path, context.signal ?? signal);
+      const wasImmutable = hasImmutableCacheControl(
+        before?.headers.CacheControl,
+      );
+      if (
+        before &&
+        (selectedCacheControl(file) === IMMUTABLE_CACHE_CONTROL || wasImmutable)
+      ) {
+        if (before.byteSize !== file.byteSize)
+          throw fail(
+            'R2_IMMUTABLE_CONFLICT',
+            '不可變資源的網址已對應其他內容；請讓建置產生新的資源網址，未覆寫既有檔案。',
+          );
+        before.sha256 = await readHash(
+          file.path,
+          before,
+          context.signal ?? signal,
+        );
+        if (before.sha256 !== file.sha256)
+          throw fail(
+            'R2_IMMUTABLE_CONFLICT',
+            '不可變資源的網址已對應其他內容；請讓建置產生新的資源網址，未覆寫既有檔案。',
+          );
+        if (
+          wasImmutable &&
+          selectedCacheControl(file) !== IMMUTABLE_CACHE_CONTROL
+        )
+          throw fail(
+            'R2_IMMUTABLE_POLICY_CONFLICT',
+            '既有不可變資源不得改為可變網址；請使用新的資源網址，未變更既有快取設定。',
+          );
+      } else if (before && !before.sha256) {
+        before.sha256 = await readHash(
+          file.path,
+          before,
+          context.signal ?? signal,
+        );
+      }
       const action = desiredMatches(before, file, context.deploymentId, true)
         ? 'skip'
         : before
@@ -527,6 +573,9 @@ export function createR2({
         byteSize: file.byteSize,
         sha256: file.sha256,
         mime: file.mime,
+        ...(file.cacheControl === undefined
+          ? {}
+          : { cacheControl: file.cacheControl }),
         action,
         status: action === 'skip' ? 'skipped' : 'planned',
         before,

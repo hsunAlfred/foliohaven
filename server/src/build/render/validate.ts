@@ -17,6 +17,10 @@ import {
 } from '@foliohaven/core';
 import { safePath, hashFile } from '../../files/io.js';
 import { RenderError } from './context.js';
+import {
+  ASSET_CACHE_MANIFEST_PATH,
+  readAssetCacheManifest,
+} from '../../../../scripts/asset-cache.mjs';
 import type {
   SiteOutputValidation,
   ValidateSiteOutputOptions,
@@ -124,7 +128,11 @@ export async function validateSiteOutput(
       resource.endsWith('.map')
     )
       fail('PRIVATE_OUTPUT', '公開產物包含未允許的來源或程式檔案。');
-    if (resource.endsWith('.json') && resource !== 'search-index.json')
+    if (
+      resource.endsWith('.json') &&
+      resource !== 'search-index.json' &&
+      resource !== ASSET_CACHE_MANIFEST_PATH
+    )
       fail('PRIVATE_OUTPUT', '公開產物包含未允許的JSON資料。');
     const sha256 = await hashFile(path);
     if (sha256 === null)
@@ -132,6 +140,11 @@ export async function validateSiteOutput(
     files.set(resource, { byteSize: stat.size, sha256 });
   }
   await scan('');
+  try {
+    await readAssetCacheManifest(root, files);
+  } catch {
+    fail('OUTPUT_ASSET_CACHE_INVALID', '靜態資源快取清單與網站產物不符。');
+  }
   const publicPaths = new Set([...files.keys()].map((path) => `/${path}`));
   const sources: SiteLinkSource[] = [];
   const sourceLocations = new Map<

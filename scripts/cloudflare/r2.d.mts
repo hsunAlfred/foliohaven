@@ -4,6 +4,9 @@ export interface R2File {
   sha256: string;
   mime: string;
   target: 'r2' | 'worker';
+  cacheControl?:
+    | 'public, max-age=0, must-revalidate'
+    | 'public, max-age=31536000, immutable';
 }
 export interface R2Remote {
   etag: string;

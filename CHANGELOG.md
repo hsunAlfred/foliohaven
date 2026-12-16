@@ -6,6 +6,32 @@
 
 ## Unreleased
 
+## 1.1.4
+
+Foliohaven 1.1.4 依資源的內容版本設定 Cloudflare 快取，讓帶內容 hash 的建置資源可長期使用瀏覽器快取。文章、網站設定、媒體 URL 與本機預覽方式維持相容，Node.js **26.15.0**、pnpm **12.28.0** 及既有相依套件不變。
+
+### 靜態資源快取
+
+- 建置時核對實際輸出的 CSS、JavaScript、字型等資源，對有內容 hash 證明的 URL 設定 `public, max-age=31536000, immutable`，減少回訪時的重新驗證請求。
+- 使用固定 URL 的圖片、影片、圖示及其他資源保留重新驗證。媒體 UUID 路徑沿用原格式，同一媒體重新處理後仍可更新內容。
+- 再次部署時，內容相同但快取設定不同的 R2 物件會先備份再更新；內容與設定都一致才略過。同一不可變 URL 已有不同內容，或一般部署試圖降低既有不可變快取策略時，停止部署並保留原物件。
+- 新版可讀取舊部署紀錄；查詢與還原沿用該次記錄的策略，還原保留覆寫前的原始快取設定。
+- 正式網址驗收增加新部署的 R2 快取標頭檢查，涵蓋 GET、HEAD 與影片 Range 回應，可指出被 Cloudflare 規則覆蓋的設定。
+
+### 由 1.1.3 升級
+
+依[版本更新與備份](docs/blog/版本更新與備份.md)保存完整專案，在副本整合新版程式及自己的內容。本版無須轉換文章、網站設定或媒體資料；保留原部署紀錄、備份、私有設定及自訂版型。
+
+原生環境沿用 Node.js **26.15.0**、pnpm **12.28.0**，完成 frozen 安裝。Docker 使用者以新版來源重新建置 image；若 `.env` 設有 `RELEASE_VERSION`，改為 `1.1.4`，保留 UID／GID、連接埠及其他設定。
+
+要讓已上線網站套用新的快取策略，依[Cloudflare 部署](docs/deployment/Cloudflare部署.md)重新執行 `pnpm deploy:cloudflare`，再驗證正式網址。既有 Cache Rules 沿用遵循來源標頭的設定，不需要重新建立 Worker、R2 bucket 或網域規則；不要將整個 `/assets/` 或 `/media/` 強制設成一年快取。
+
+### 下載與使用入口
+
+- [foliohaven-1.1.4-source.tar.gz](https://github.com/hsunAlfred/foliohaven/releases/download/v1.1.4/foliohaven-1.1.4-source.tar.gz)
+- [SHA256SUMS](https://github.com/hsunAlfred/foliohaven/releases/download/v1.1.4/SHA256SUMS)
+- [README：安裝、啟動與操作](https://github.com/hsunAlfred/foliohaven/blob/v1.1.4/README.md)
+
 ## 1.1.3
 
 Foliohaven 1.1.3 更新 Node.js、pnpm 與 Docker 工具鏈，並提供作者與 AI Agent 共用的文字編輯指南。文章、設定及媒體資料格式維持相容。
